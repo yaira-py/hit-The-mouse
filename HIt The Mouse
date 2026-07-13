@@ -1,0 +1,52 @@
+import tkinter as tk
+import random
+
+class HitTheMouse:
+    def __init__(self,root):
+        self.root=root
+        self.root.title('HIT THE MOUSE! ')
+        self.root.geometry('500x500')
+        self.score=0
+        self.time_left=20
+
+        self.score_label=tk.Label(self.root,text='Score: 0',font=('Arial',16,'bold'))
+        self.score_label.pack(pady=10)
+
+        self.time_label=tk.Label(self.root,text='Time left: 20s',font=('Arial',14),fg='red')
+        self.time_label.pack(pady=5)
+
+        self.mouse_btn=tk.Button(self.root,text='Mouse',font=('Arial',24,'bold'),bg="#0D9C6D",fg='white',command=self.hit_mouse)
+        self.mouse_btn.place(x=200,y=200)
+        self.move_mouse()
+        self.start_countdown()
+
+    def move_mouse(self):
+        random_x=random.randint(50,430)
+        random_y=random.randint(80,430)
+        self.mouse_btn.place(x=random_x,y=random_y)
+        self.timer_id=self.root.after(1000,self.move_mouse)
+
+    def hit_mouse(self):
+        self.root.after_cancel(self.timer_id)
+        self.score+=1
+        self.score_label.config(text=f"Score: {self.score}")
+        self.move_mouse()
+
+    def start_countdown(self):
+        if self.time_left>0:
+            self.time_left-=1
+            self.time_label.config(text=f'Time Left: {self.time_left}s')
+            self.root.after(1000,self.start_countdown)
+
+        else:
+            self.root.after_cancel(self.timer_id)
+            self.mouse_btn.place_forget()
+            self.score_label.config(text=f'GAME OVER! Final Score: {self.score}',fg="green")
+            self.time_label.config(text= "Time's Up!")
+
+
+
+if __name__=='__main__':
+    window=tk.Tk()
+    game=HitTheMouse(window)
+    window.mainloop()
